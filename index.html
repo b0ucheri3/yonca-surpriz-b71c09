@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>2027'ye Giriş Görevi 💕</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ============================================================
+   🎄 DOLAP / YILBAŞI GÖREVİ — Romantik Komedi İnteraktif Oyun
+   Tüm stiller tek dosyada. Harici resim yok (emoji + SVG + canvas).
+   ============================================================ */
+
+:root{
+  --bordo:#4a0d1f;
+  --bordo-koyu:#2d0712;
+  --bordo-acik:#6b1430;
+  --altin:#e8c87a;
+  --altin-parlak:#f7e2a8;
+  --krem:#fdf6e9;
+  --krem-soft:#f3e7cf;
+  --golge:rgba(0,0,0,.35);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+html,body{height:100%;}
+
+body{
+  font-family:'Quicksand',sans-serif;
+  color:var(--krem);
+  background:
+    radial-gradient(1200px 800px at 20% -10%, #6b1430 0%, transparent 55%),
+    radial-gradient(1000px 700px at 90% 110%, #7a1636 0%, transparent 50%),
+    linear-gradient(160deg,#2d0712 0%, #4a0d1f 45%, #38091a 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
+  min-height:100vh;
+  position:relative;
+}
+
+/* Kar canvas: arka planda, tıklanamaz */
+#snow{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;}
+
+/* Konfeti canvas: final için, en üstte ama tıklanamaz */
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:50;pointer-events:none;display:none;}
+
+.wrap{position:relative;z-index:10;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;}
+
+/* Ekran kartları */
+.screen{
+  width:100%;max-width:560px;
+  background:linear-gradient(165deg, rgba(74,13,31,.75), rgba(45,7,18,.88));
+  border:1px solid rgba(232,200,122,.35);
+  border-radius:26px;
+  padding:38px 30px;
+  box-shadow:0 24px 60px var(--golge), inset 0 1px 0 rgba(255,255,255,.06);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  text-align:center;
+  display:none;
+  animation:pop .6s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.screen.active{display:block;}
+
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96);}to{opacity:1;transform:none;}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+
+h1{
+  font-family:'Playfair Display',serif;
+  font-weight:900;
+  font-size:clamp(1.7rem,6vw,2.6rem);
+  line-height:1.15;
+  background:linear-gradient(100deg,#e8c87a 0%,#fff6df 25%,#f7e2a8 48%,#fff6df 60%,#e8c87a 100%);
+  background-size:220% auto;
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 14px rgba(232,200,122,.45));
+  animation:shimmer 6s linear infinite;
+  margin-bottom:14px;
+}
+@keyframes shimmer{to{background-position:220% center;}}
+h2{
+  font-family:'Playfair Display',serif;
+  font-weight:700;
+  font-size:clamp(1.25rem,4.5vw,1.7rem);
+  color:var(--altin-parlak);
+  margin-bottom:10px;
+}
+.alt{font-size:clamp(.98rem,3.4vw,1.12rem);color:var(--krem-soft);font-weight:500;line-height:1.55;margin-bottom:26px;}
+.emoji-big{font-size:clamp(3rem,13vw,4.6rem);display:block;margin-bottom:10px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));animation:sway 3.5s ease-in-out infinite;}
+@keyframes sway{0%,100%{transform:rotate(-5deg) translateY(0);}50%{transform:rotate(5deg) translateY(-6px);}}
+
+/* Butonlar */
+.btn{
+  font-family:'Quicksand',sans-serif;
+  font-weight:700;
+  font-size:1.05rem;
+  color:var(--bordo-koyu);
+  background:linear-gradient(180deg,var(--altin-parlak),var(--altin));
+  border:none;border-radius:999px;
+  padding:15px 34px;
+  cursor:pointer;
+  box-shadow:0 10px 24px rgba(232,200,122,.3), inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .15s ease, box-shadow .2s ease, filter .2s ease;
+  position:relative;
+}
+.btn:hover{transform:translateY(-3px) scale(1.03);box-shadow:0 16px 32px rgba(232,200,122,.45);}
+.btn:active{transform:translateY(0) scale(.98);}
+.btn.ghost{background:transparent;color:var(--altin-parlak);border:1.5px solid rgba(232,200,122,.5);box-shadow:none;}
+
+/* Şık butonları */
+.secenekler{display:flex;flex-direction:column;gap:13px;margin-top:8px;}
+.secenek{
+  font-family:'Quicksand',sans-serif;font-weight:600;font-size:1.05rem;
+  color:var(--krem);
+  background:linear-gradient(160deg, rgba(107,20,48,.9), rgba(74,13,31,.9));
+  border:1.5px solid rgba(232,200,122,.3);
+  border-radius:16px;padding:16px 18px;cursor:pointer;
+  transition:transform .15s ease, border-color .2s, background .2s;
+}
+.secenek:hover{transform:translateY(-2px);border-color:var(--altin);background:linear-gradient(160deg, rgba(123,22,54,1), rgba(90,16,38,1));}
+.secenek:active{transform:scale(.98);}
+
+/* Kaçan buton */
+.secenek.kacan{position:relative;transition:transform .18s ease, left .25s ease, top .25s ease;}
+
+/* Geri bildirim balonu */
+.geri{
+  margin-top:20px;min-height:0;font-size:1.05rem;line-height:1.5;color:var(--altin-parlak);font-weight:600;
+  opacity:0;transform:translateY(8px);transition:opacity .35s, transform .35s;
+}
+.geri.show{opacity:1;transform:none;}
+.geri .mini-btn{margin-top:16px;}
+
+.ilerleme{font-size:.85rem;letter-spacing:2px;color:rgba(232,200,122,.7);text-transform:uppercase;margin-bottom:14px;font-weight:700;}
+
+.soru{font-family:'Playfair Display',serif;font-style:italic;font-weight:600;font-size:clamp(1.15rem,4.2vw,1.5rem);color:var(--krem);margin-bottom:22px;line-height:1.35;}
+
+/* Mini oyun */
+.oyun-ust{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-weight:700;font-size:1rem;}
+.oyun-ust .puan{color:var(--altin-parlak);}
+.oyun-ust .sure{color:#ffb3b3;}
+#gameCanvas{
+  width:100%;border-radius:18px;display:block;
+  background:linear-gradient(180deg, rgba(45,7,18,.6), rgba(74,13,31,.75));
+  border:1.5px solid rgba(232,200,122,.3);
+  touch-action:none;cursor:none;
+}
+.bar{height:12px;border-radius:999px;background:rgba(0,0,0,.3);margin-top:12px;overflow:hidden;border:1px solid rgba(232,200,122,.25);}
+.bar > span{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--altin),var(--altin-parlak));transition:width .25s ease;border-radius:999px;}
+.ipucu{font-size:.85rem;color:var(--krem-soft);margin-top:12px;opacity:.85;line-height:1.5;}
+
+/* Final mektup + kupon */
+.mektup{
+  font-family:'Playfair Display',serif;font-style:italic;
+  font-size:clamp(1rem,3.6vw,1.18rem);line-height:1.7;color:var(--krem-soft);
+  background:rgba(0,0,0,.18);border-radius:18px;padding:22px 20px;margin:18px 0 26px;
+  border-left:3px solid var(--altin);text-align:left;white-space:pre-line;
+}
+.kupon{
+  position:relative;margin-top:10px;
+  background:linear-gradient(135deg,#fff8ec,#f3e2bd);
+  color:var(--bordo-koyu);border-radius:20px;padding:26px 22px;
+  box-shadow:0 18px 40px rgba(0,0,0,.4);
+  overflow:hidden;
+  transform:rotate(-1.2deg);
+  animation:kuponIn .8s .2s cubic-bezier(.2,.9,.3,1.3) both;
+}
+@keyframes kuponIn{from{opacity:0;transform:rotate(-1.2deg) scale(.8) translateY(30px);}to{opacity:1;transform:rotate(-1.2deg) scale(1) translateY(0);}}
+.kupon::before,.kupon::after{content:"";position:absolute;width:26px;height:26px;background:var(--bordo);border-radius:50%;top:50%;transform:translateY(-50%);}
+.kupon::before{left:-13px;}
+.kupon::after{right:-13px;}
+.kupon .etiket{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;font-weight:700;color:var(--bordo-acik);margin-bottom:6px;}
+.kupon .kupon-baslik{font-family:'Playfair Display',serif;font-weight:900;font-size:1.5rem;margin-bottom:10px;color:var(--bordo);}
+.kupon .kupon-metin{font-weight:600;font-size:1.02rem;line-height:1.5;}
+.kupon .seri{margin-top:14px;font-size:.72rem;letter-spacing:2px;color:var(--bordo-acik);border-top:1.5px dashed rgba(74,13,31,.4);padding-top:10px;}
+
+.kalpler{font-size:1.6rem;letter-spacing:6px;margin-top:22px;animation:fadeIn 1s both;}
+
+/* ---- Karikatür sahne (Ağrı → Ankara, Noel Baba eşliğinde) ---- */
+.sahne{display:block;width:100%;max-width:420px;margin:6px auto 2px;border-radius:18px;overflow:hidden;box-shadow:0 12px 30px rgba(0,0,0,.35);border:1px solid rgba(232,200,122,.3);}
+.sahne-not{font-family:'Playfair Display',serif;font-style:italic;color:var(--altin-parlak);font-size:.98rem;margin:8px 4px 18px;line-height:1.5;}
+.ucan{animation:ucus 9s ease-in-out infinite;}
+.bob{animation:bob 2.3s ease-in-out infinite;}
+@keyframes ucus{0%{transform:translateX(0)}50%{transform:translateX(250px)}100%{transform:translateX(0)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.kalp-ucus{animation:kalpUc 2.6s ease-in infinite;transform-box:fill-box;transform-origin:center;}
+@keyframes kalpUc{0%{opacity:0;transform:translateY(0) scale(.4)}25%{opacity:1}100%{opacity:0;transform:translateY(-26px) scale(1.1)}}
+.yildiz{animation:parilti 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center;}
+@keyframes parilti{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* ---- Yılbaşı süsleri: ışıklı çelenk + köşe süsleri + sürpriz uçuşlar ---- */
+.garland{position:fixed;top:0;left:0;right:0;height:30px;z-index:25;pointer-events:none;display:flex;justify-content:space-around;align-items:flex-start;padding:0 6px;}
+.garland::before{content:"";position:absolute;top:3px;left:0;right:0;height:3px;background:linear-gradient(90deg,#4a2e16,#8a6a3a,#4a2e16);border-radius:2px;}
+.garland i{position:relative;width:11px;height:15px;border-radius:50% 50% 48% 48%;margin-top:6px;box-shadow:0 0 10px currentColor,0 0 4px currentColor;animation:bulb 1.6s infinite ease-in-out;}
+.garland i::after{content:"";position:absolute;top:-4px;left:50%;transform:translateX(-50%);width:3px;height:4px;background:#f7e2a8;border-radius:1px;}
+@keyframes bulb{0%,100%{opacity:1;filter:brightness(1.25)}50%{opacity:.3;filter:brightness(.6)}}
+.flyby{position:fixed;top:0;left:0;z-index:22;pointer-events:none;font-size:2.4rem;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));will-change:transform;}
+.kose-sus{position:fixed;top:36px;font-size:1.7rem;z-index:20;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.4));animation:salla 3.2s ease-in-out infinite;}
+.kose-sus.sol{left:12px;}
+.kose-sus.sag{right:12px;animation-delay:.6s;}
+@keyframes salla{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+
+/* ---- Efektler: bokeh, geri sayım, buton parıltısı, daktilo, ses ---- */
+.bokeh{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
+.bokeh span{position:absolute;border-radius:50%;background:radial-gradient(circle at 35% 35%, rgba(247,226,168,.45), rgba(247,226,168,0) 70%);filter:blur(1px);animation:suzul 15s ease-in-out infinite;}
+@keyframes suzul{0%,100%{transform:translateY(0) scale(1);opacity:.3}50%{transform:translateY(-26px) scale(1.18);opacity:.8}}
+
+.btn::after{content:"";position:absolute;top:0;left:-130%;width:55%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s ease;pointer-events:none;}
+.btn:hover::after{left:150%;}
+
+.geriSayim{margin:4px 0 24px;}
+.geriSayim .gs-baslik{font-size:.72rem;letter-spacing:3px;text-transform:uppercase;color:rgba(232,200,122,.85);font-weight:700;margin-bottom:10px;}
+.gs-kutular{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;}
+.gs-kutular .kutu{min-width:58px;background:linear-gradient(165deg,rgba(107,20,48,.85),rgba(45,7,18,.92));border:1px solid rgba(232,200,122,.4);border-radius:14px;padding:10px 6px;box-shadow:0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.08);}
+.gs-kutular .sayi{font-family:'Playfair Display',serif;font-weight:900;font-size:1.6rem;color:var(--altin-parlak);line-height:1;text-shadow:0 0 14px rgba(247,226,168,.4);}
+.gs-kutular .etiket{font-size:.6rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--krem-soft);margin-top:5px;opacity:.85;}
+.gs-mutlu{font-family:'Playfair Display',serif;font-weight:700;font-size:1.25rem;color:var(--altin-parlak);}
+
+.mektup.yaziyor::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--altin-parlak);margin-left:2px;vertical-align:-2px;animation:caret .7s steps(1) infinite;}
+@keyframes caret{50%{opacity:0}}
+
+#sesBtn{position:fixed;right:12px;bottom:12px;z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,200,122,.5);background:linear-gradient(165deg,rgba(74,13,31,.92),rgba(45,7,18,.96));color:var(--altin-parlak);font-size:1.2rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .15s;}
+#sesBtn:hover{transform:scale(1.12);}
+
+@media (max-width:420px){
+  .screen{padding:30px 20px;border-radius:20px;}
+  .btn{width:100%;}
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="confetti"></canvas>
+
+<!-- Yılbaşı süsleri -->
+<div class="garland" id="garland" aria-hidden="true"></div>
+<div class="kose-sus sol" aria-hidden="true">🔔</div>
+<div class="kose-sus sag" aria-hidden="true">🎀</div>
+<div class="bokeh" id="bokeh" aria-hidden="true"></div>
+<button id="sesBtn" title="Sesi aç/kapat" aria-label="Ses aç/kapat">🔊</button>
+
+<div class="wrap">
+
+  <!-- ====== 0) GİRİŞ EKRANI ====== -->
+  <section class="screen active" id="s-giris">
+    <span class="emoji-big">🎄</span>
+    <h1 id="g-baslik"></h1>
+    <p class="alt" id="g-alt"></p>
+    <div class="geriSayim" id="geriSayim" aria-live="polite"></div>
+    <button class="btn" id="btn-basla">🚀 Oyuna Başla</button>
+  </section>
+
+  <!-- ====== 1) TEST ====== -->
+  <section class="screen" id="s-test">
+    <div class="ilerleme" id="t-ilerleme">Soru 1 / 3</div>
+    <h2 id="t-soru" class="soru"></h2>
+    <div class="secenekler" id="t-secenekler"></div>
+    <div class="geri" id="t-geri"></div>
+  </section>
+
+  <!-- ====== 2) MİNİ OYUN ====== -->
+  <section class="screen" id="s-oyun">
+    <div class="ilerleme">Bölüm 2 — Aşk Yakalayıcı 💖🎁</div>
+    <div class="oyun-ust">
+      <span class="puan">Puan: <b id="o-puan">0</b> / 100</span>
+      <span class="sure">⏱ <b id="o-sure">15</b>s</span>
+    </div>
+    <canvas id="gameCanvas"></canvas>
+    <div class="bar"><span id="o-bar"></span></div>
+    <p class="ipucu">💖 Kalp +10 &nbsp;·&nbsp; 🎁 Hediye +20 &nbsp;·&nbsp; 😤 Trip −10<br>Sepeti <b>parmağınla ya da fareyle</b> kaydır, 100 puana ulaş!</p>
+    <div class="geri" id="o-geri"></div>
+  </section>
+
+  <!-- ====== 3) FİNAL ====== -->
+  <section class="screen" id="s-final">
+    <h1 id="f-baslik"></h1>
+
+    <!-- 🎅🍀 Karikatür sahne: Ağrı'dan Ankara'ya Noel Baba eşliğinde Yonca -->
+    <svg class="sahne" viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Noel Baba kızağıyla Ağrı'dan Ankara'ya gelen Yonca">
+      <defs>
+        <linearGradient id="gok" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#2a0d22"/>
+          <stop offset="0.6" stop-color="#4a142f"/>
+          <stop offset="1" stop-color="#7a2142"/>
+        </linearGradient>
+        <radialGradient id="ayParilti" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#f7e2a8" stop-opacity="0.5"/>
+          <stop offset="1" stop-color="#f7e2a8" stop-opacity="0"/>
+        </radialGradient>
+        <path id="kalp" d="M0,2 C-2,-2 -7,1 -4,5 C-2,8 0,9 0,10 C0,9 2,8 4,5 C7,1 2,-2 0,2 Z"/>
+      </defs>
+
+      <!-- Gökyüzü -->
+      <rect width="420" height="230" fill="url(#gok)"/>
+
+      <!-- Ay (uykucu, şapkalı, minnoş) -->
+      <circle cx="352" cy="46" r="36" fill="url(#ayParilti)"/>
+      <circle cx="352" cy="46" r="19" fill="#f7e2a8"/>
+      <path d="M344,45 Q347,49 350,45" stroke="#c9a84e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M355,45 Q358,49 361,45" stroke="#c9a84e" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+      <path d="M349,53 Q352,56 356,53" stroke="#c9a84e" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+      <circle cx="342" cy="51" r="2.2" fill="#ffb3b3" opacity="0.7"/>
+      <circle cx="362" cy="51" r="2.2" fill="#ffb3b3" opacity="0.7"/>
+      <path d="M337,35 Q352,19 367,34 Z" fill="#c0392b"/>
+      <rect x="336" y="31" width="31" height="5" rx="2.5" fill="#fff"/>
+      <circle cx="367" cy="32" r="3.2" fill="#fff"/>
+
+      <!-- Yıldızlar -->
+      <g fill="#f7e2a8">
+        <circle class="yildiz" cx="40" cy="30" r="1.6"/>
+        <circle class="yildiz" cx="90" cy="55" r="1.2" style="animation-delay:.6s"/>
+        <circle class="yildiz" cx="150" cy="25" r="1.5" style="animation-delay:1.1s"/>
+        <circle class="yildiz" cx="210" cy="48" r="1.3" style="animation-delay:.3s"/>
+        <circle class="yildiz" cx="270" cy="28" r="1.6" style="animation-delay:.9s"/>
+        <circle class="yildiz" cx="300" cy="60" r="1.2" style="animation-delay:1.4s"/>
+        <circle class="yildiz" cx="400" cy="90" r="1.4" style="animation-delay:.5s"/>
+      </g>
+
+      <!-- Uçuş rotası (kesikli) -->
+      <path d="M70,96 Q210,38 360,120" stroke="#e8c87a" stroke-width="1.5" stroke-dasharray="3 7" fill="none" opacity="0.45"/>
+
+      <!-- Ağrı Dağı -->
+      <polygon points="-5,188 55,92 115,188" fill="#5e4a6e"/>
+      <polygon points="38,124 55,92 72,124" fill="#fdf6e9"/>
+      <polygon points="82,188 120,128 162,188" fill="#6e597e"/>
+      <polygon points="108,150 120,128 133,150" fill="#fdf6e9"/>
+
+      <!-- Kar zemini -->
+      <path d="M0,182 Q110,166 220,179 Q320,189 420,176 L420,230 L0,230 Z" fill="#fdf6e9"/>
+      <path d="M0,196 Q130,184 260,194 Q350,201 420,192 L420,230 L0,230 Z" fill="#f3e7cf"/>
+
+      <!-- Çam ağaçları (süslü) -->
+      <g stroke-linejoin="round">
+        <g transform="translate(176,176)">
+          <rect x="-2" y="10" width="4" height="8" fill="#6b4423"/>
+          <path d="M0,-15 L10,2 L-10,2 Z" fill="#2f7a3f"/>
+          <path d="M0,-6 L12,12 L-12,12 Z" fill="#35894a"/>
+          <circle cx="-5" cy="4" r="1.3" fill="#ff5555"/><circle cx="6" cy="8" r="1.3" fill="#f7e2a8"/><circle cx="0" cy="0" r="1.3" fill="#ff8aa3"/>
+          <path d="M0,-15 l1.5,3 3,.4 -2.2,2 .6,3 -2.9,-1.6 -2.9,1.6 .6,-3 -2.2,-2 3,-.4 Z" fill="#f7e2a8"/>
+        </g>
+        <g transform="translate(246,182)">
+          <rect x="-1.5" y="7" width="3" height="6" fill="#6b4423"/>
+          <path d="M0,-10 L7,2 L-7,2 Z" fill="#2f7a3f"/>
+          <path d="M0,-3 L9,9 L-9,9 Z" fill="#35894a"/>
+          <circle cx="-3" cy="4" r="1" fill="#ff5555"/><circle cx="4" cy="6" r="1" fill="#f7e2a8"/>
+        </g>
+      </g>
+
+      <!-- Kar yığınları -->
+      <g fill="#ffffff" opacity="0.85">
+        <ellipse cx="60" cy="197" rx="20" ry="6"/>
+        <ellipse cx="300" cy="201" rx="26" ry="7"/>
+        <ellipse cx="200" cy="204" rx="22" ry="6"/>
+      </g>
+
+      <!-- Işıltılar -->
+      <g fill="#f7e2a8">
+        <path class="yildiz" d="M150,70 l1.4,3 3,.4 -2.2,2 .6,3 -2.8,-1.5 -2.8,1.5 .6,-3 -2.2,-2 3,-.4 Z" style="animation-delay:.2s"/>
+        <path class="yildiz" d="M252,60 l1.2,2.6 2.6,.3 -1.9,1.8 .5,2.6 -2.4,-1.3 -2.4,1.3 .5,-2.6 -1.9,-1.8 2.6,-.3 Z" style="animation-delay:1s"/>
+      </g>
+
+      <!-- Ağrı tabelası -->
+      <g>
+        <line x1="128" y1="172" x2="128" y2="188" stroke="#8a6a3a" stroke-width="3"/>
+        <rect x="104" y="158" width="48" height="16" rx="3" fill="#e8c87a"/>
+        <text x="128" y="170" font-size="10" font-weight="700" text-anchor="middle" fill="#4a0d1f" font-family="Quicksand,sans-serif">AĞRI</text>
+      </g>
+
+      <!-- Ankara şehri -->
+      <g fill="#35132a">
+        <rect x="300" y="150" width="18" height="38" rx="2"/>
+        <rect x="322" y="138" width="16" height="50" rx="2"/>
+        <rect x="372" y="156" width="20" height="32" rx="2"/>
+      </g>
+      <!-- Atakule -->
+      <rect x="352" y="118" width="4" height="70" fill="#35132a"/>
+      <ellipse cx="354" cy="118" rx="11" ry="5" fill="#e8c87a"/>
+      <!-- şehir pencereleri -->
+      <g fill="#f7e2a8" opacity="0.8">
+        <rect x="326" y="146" width="3" height="4"/><rect x="332" y="146" width="3" height="4"/>
+        <rect x="326" y="156" width="3" height="4"/><rect x="332" y="156" width="3" height="4"/>
+        <rect x="305" y="160" width="3" height="4"/><rect x="311" y="160" width="3" height="4"/>
+        <rect x="377" y="166" width="3" height="4"/><rect x="383" y="166" width="3" height="4"/>
+      </g>
+      <!-- Ankara tabelası -->
+      <g>
+        <line x1="290" y1="170" x2="290" y2="186" stroke="#8a6a3a" stroke-width="3"/>
+        <rect x="262" y="156" width="56" height="16" rx="3" fill="#e8c87a"/>
+        <text x="290" y="168" font-size="10" font-weight="700" text-anchor="middle" fill="#4a0d1f" font-family="Quicksand,sans-serif">ANKARA</text>
+      </g>
+
+      <!-- Seni bekleyen çocuk (sen) + kalpler -->
+      <g transform="translate(232,156)">
+        <!-- uçuşan kalpler -->
+        <use href="#kalp" class="kalp-ucus" x="-2" y="-26" fill="#ff6b8a" style="animation-delay:0s"/>
+        <use href="#kalp" class="kalp-ucus" x="8" y="-22" fill="#ffd1dc" style="animation-delay:.9s"/>
+        <use href="#kalp" class="kalp-ucus" x="-10" y="-20" fill="#ff8aa3" style="animation-delay:1.6s"/>
+        <!-- bacaklar -->
+        <line x1="-3" y1="26" x2="-3" y2="34" stroke="#3a1020" stroke-width="3" stroke-linecap="round"/>
+        <line x1="3" y1="26" x2="3" y2="34" stroke="#3a1020" stroke-width="3" stroke-linecap="round"/>
+        <!-- gövde -->
+        <ellipse cx="0" cy="18" rx="8" ry="10" fill="#7a1636"/>
+        <!-- sallayan kol -->
+        <line x1="6" y1="12" x2="13" y2="2" stroke="#7a1636" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="14" cy="1" r="2.4" fill="#ffe0c2"/>
+        <line x1="-6" y1="14" x2="-10" y2="20" stroke="#7a1636" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- yüz -->
+        <circle cx="0" cy="4" r="6.5" fill="#ffe0c2"/>
+        <path d="M-6.5,2 Q0,-6 6.5,2 Q3,-2 0,0 Q-3,-2 -6.5,2 Z" fill="#3a2414"/>
+        <circle cx="-2.3" cy="4" r="1" fill="#2a1810"/>
+        <circle cx="2.3" cy="4" r="1" fill="#2a1810"/>
+        <circle cx="-3.6" cy="6" r="1.4" fill="#ff9aa2" opacity="0.7"/>
+        <circle cx="3.6" cy="6" r="1.4" fill="#ff9aa2" opacity="0.7"/>
+        <path d="M-2,7 Q0,9 2,7" stroke="#2a1810" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+      </g>
+
+      <!-- ✈️ UÇAN KIZAK: Noel Baba + Yonca + ren geyiği -->
+      <g class="ucan"><g class="bob">
+        <!-- dizgin -->
+        <path d="M66,92 Q86,82 102,80" stroke="#6b4423" stroke-width="1.6" fill="none"/>
+
+        <!-- Ren geyiği (Rudolf) - minnoş -->
+        <g transform="translate(94,68)" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="7" y1="19" x2="7" y2="26" stroke="#7a4a1e" stroke-width="3"/>
+          <line x1="19" y1="19" x2="19" y2="26" stroke="#7a4a1e" stroke-width="3"/>
+          <ellipse cx="13" cy="14" rx="15" ry="9" fill="#a8743a"/>
+          <path d="M-2,11 Q-7,13 -5,17" stroke="#a8743a" stroke-width="2.6" fill="none"/>
+          <circle cx="30" cy="8" r="8" fill="#b57f44"/>
+          <ellipse cx="25" cy="2" rx="2.4" ry="3.4" fill="#9c6b33"/>
+          <path d="M27,1 Q25,-7 20,-6 M27,1 Q24,-4 19,-2 M31,0 Q33,-8 38,-7 M31,0 Q34,-4 39,-2" stroke="#7a4a1e" stroke-width="1.8" fill="none"/>
+          <rect x="6" y="18" width="16" height="4" rx="2" fill="#2f8f4a"/>
+          <path d="M20,20 l4,5" stroke="#2f8f4a" stroke-width="3" fill="none"/>
+          <circle cx="37" cy="9" r="3.2" fill="#ff3b3b"/>
+          <circle cx="37" cy="9" r="5.5" fill="#ff5555" opacity="0.3"/>
+          <circle cx="31" cy="6" r="1.5" fill="#2a1810"/>
+          <circle cx="31.6" cy="5.4" r="0.45" fill="#fff"/>
+          <circle cx="27" cy="11" r="1.7" fill="#ff9aa2" opacity="0.6"/>
+        </g>
+
+        <!-- Kızak + hediye çuvalı -->
+        <g transform="translate(20,74)" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2,8 Q0,-1 12,-1 L40,-1 Q50,-1 50,11 Q50,20 40,20 L12,20 Q2,20 2,12 Z" fill="#c0392b"/>
+          <path d="M2,0 L48,0" stroke="#e8c87a" stroke-width="2.5"/>
+          <path d="M2,20 Q-9,20 -7,10 Q-6,6 -2,7" stroke="#e8c87a" stroke-width="2.6" fill="none"/>
+          <line x1="-6" y1="23" x2="48" y2="23" stroke="#e8c87a" stroke-width="2.8"/>
+          <!-- hediye paketi -->
+          <rect x="33" y="-11" width="13" height="12" rx="1.5" fill="#2f8f4a"/>
+          <rect x="38.5" y="-11" width="2.6" height="12" fill="#f7e2a8"/>
+          <rect x="33" y="-6" width="13" height="2.6" fill="#f7e2a8"/>
+          <path d="M39.5,-11 Q36.5,-16 34.5,-12 M39.5,-11 Q42.5,-16 44.5,-12" stroke="#f7e2a8" stroke-width="1.5" fill="none"/>
+        </g>
+
+        <!-- Noel Baba -->
+        <g transform="translate(32,56)">
+          <ellipse cx="0" cy="20" rx="9" ry="10" fill="#c0392b"/>
+          <rect x="-7" y="22" width="14" height="4" rx="1" fill="#3a2414"/>
+          <rect x="-2" y="22" width="4" height="4" fill="#e8c87a"/>
+          <line x1="7" y1="14" x2="14" y2="5" stroke="#c0392b" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="15" cy="4" r="2.6" fill="#fff"/>
+          <circle cx="0" cy="7" r="6.2" fill="#ffd9b3"/>
+          <path d="M-6,7 Q0,20 6,7 Q6,13 0,15 Q-6,13 -6,7 Z" fill="#fff"/>
+          <path d="M-6.5,3 Q0,-9 7.5,2 Z" fill="#c0392b"/>
+          <rect x="-6.5" y="2" width="14" height="3.5" rx="1.75" fill="#fff"/>
+          <circle cx="7.5" cy="1" r="2.6" fill="#fff"/>
+          <circle cx="-2.2" cy="5" r="1" fill="#2a1810"/>
+          <circle cx="2.2" cy="5" r="1" fill="#2a1810"/>
+          <circle cx="-3.6" cy="7" r="1.3" fill="#ff8a8a" opacity="0.8"/>
+          <circle cx="3.6" cy="7" r="1.3" fill="#ff8a8a" opacity="0.8"/>
+        </g>
+
+        <!-- Yonca -->
+        <g transform="translate(52,54)">
+          <!-- kaldırdığı kolda dört yapraklı yonca -->
+          <line x1="5" y1="13" x2="11" y2="3" stroke="#ffe0c2" stroke-width="3" stroke-linecap="round"/>
+          <g transform="translate(12,0)">
+            <line x1="0" y1="2" x2="0" y2="9" stroke="#2f8f4a" stroke-width="1.5"/>
+            <circle cx="-2.6" cy="-2.6" r="3" fill="#35a85a"/>
+            <circle cx="2.6" cy="-2.6" r="3" fill="#35a85a"/>
+            <circle cx="-2.6" cy="2.6" r="3" fill="#35a85a"/>
+            <circle cx="2.6" cy="2.6" r="3" fill="#35a85a"/>
+            <circle cx="0" cy="0" r="1.2" fill="#2f8f4a"/>
+          </g>
+          <!-- gövde (elbise) -->
+          <ellipse cx="0" cy="19" rx="7.5" ry="9" fill="#f3e2bd"/>
+          <rect x="-5" y="11" width="10" height="3" rx="1.5" fill="#c0392b"/>
+          <line x1="-5" y1="14" x2="-9" y2="20" stroke="#ffe0c2" stroke-width="3" stroke-linecap="round"/>
+          <!-- saç arka -->
+          <circle cx="0" cy="6" r="7.5" fill="#6b4226"/>
+          <circle cx="-6.5" cy="6" r="2.6" fill="#6b4226"/>
+          <circle cx="6.5" cy="6" r="2.6" fill="#6b4226"/>
+          <!-- yüz -->
+          <circle cx="0" cy="7" r="5.6" fill="#ffe0c2"/>
+          <path d="M-5.6,5 Q0,-3 5.6,5 Q3,1 0,3 Q-3,1 -5.6,5 Z" fill="#6b4226"/>
+          <circle cx="-2.1" cy="7" r="1" fill="#2a1810"/>
+          <circle cx="2.1" cy="7" r="1" fill="#2a1810"/>
+          <circle cx="-1.6" cy="6.4" r="0.3" fill="#fff"/>
+          <circle cx="2.6" cy="6.4" r="0.3" fill="#fff"/>
+          <circle cx="-3.4" cy="9" r="1.4" fill="#ff9aa2" opacity="0.8"/>
+          <circle cx="3.4" cy="9" r="1.4" fill="#ff9aa2" opacity="0.8"/>
+          <path d="M-2,10 Q0,12.5 2,10" stroke="#2a1810" stroke-width="0.9" fill="none" stroke-linecap="round"/>
+          <!-- minnoş bere -->
+          <path d="M-6,1 Q0,-9 6,1 Z" fill="#c0392b"/>
+          <rect x="-6.5" y="0.5" width="13" height="3" rx="1.5" fill="#fff"/>
+          <circle cx="0" cy="-8" r="2.3" fill="#fff"/>
+        </g>
+
+        <!-- arkada iz bırakan kalpler -->
+        <use href="#kalp" x="8" y="96" fill="#ff8aa3" opacity="0.9" transform="scale(0.7)"/>
+        <use href="#kalp" x="30" y="150" fill="#ffd1dc" opacity="0.8" transform="scale(0.55)"/>
+      </g></g>
+    </svg>
+    <p class="sahne-not">Ağrı'dan Ankara'ya, Noel Baba eşliğinde... Yoncam yola çıktı bile 🛷🍀</p>
+
+    <div class="mektup" id="f-mektup"></div>
+    <div class="kupon">
+      <div class="etiket">🎟️ Yılbaşı Sürpriz Kuponu</div>
+      <div class="kupon-baslik" id="k-baslik"></div>
+      <div class="kupon-metin" id="k-metin"></div>
+      <div class="seri">SERİ NO: 2027-AŞK-∞ &nbsp;·&nbsp; GEÇERLİLİK: SONSUZA KADAR</div>
+    </div>
+    <div class="kalpler">💕 💛 💕 💛 💕</div>
+    <button class="btn ghost" id="btn-tekrar" style="margin-top:22px;">🔁 Baştan Oyna</button>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   ✨✨  KİŞİSELLEŞTİRME ALANI  ✨✨
+   Aşağıdaki metinleri kendine göre değiştir. Hepsi bu kadar!
+   ============================================================ */
+const CONFIG = {
+  // Kız arkadaşının adı (başlıkta ve mektupta görünür)
+  adi: "Yonca",
+
+  giris: {
+    altBaslik: "Yeni yıla geçmeden önce bu romantik komedi testini geçmen gerekiyor Dört Yapraklı Yoncam. Hazır mısın? 😏🍀"
+  },
+
+  // Komik ilişki testi (istediğin kadar soru ekleyebilirsin)
+  sorular: [
+    {
+      soru: "İlk tanıştığımız gün aklımdan geçen ilk şey neydi? 🤔",
+      siklar: [
+        { metin: "“Ne tatlı kız” 🥰", geri: "Yakın ama tam değil! Aslında “eyvah, bu kıza fena âşık olacağım” diye panikledim 😅🍀" },
+        { metin: "“Of yine mi biri” 🙄", geri: "Yooo! Seni görünce beynim mavi ekran verdi, resmen donup kaldım 💙🖥️ Yeniden başlatmak gerekti!" },
+        { metin: "“Dört yapraklı yonca buldum” 🍀", geri: "İŞTE BU! Adın gibi şanslı günümdü, hayatın jackpot'u sensin 🎰💘" }
+      ]
+    },
+    {
+      // Bu soruda "Benim" şıkkı seçilemez: fare yaklaşınca kaçar 😅
+      soru: "İtiraf zamanı 📱 Tartışınca barışmak için ilk kim mesaj atar?",
+      kacanIndex: 1, // kaçacak şıkkın sırası (0'dan başlar)
+      siklar: [
+        { metin: "Senin 👑", geri: "Doğru cevaaap! Zaten tek seçenek buydu 😇 Gördün mü, diğer şıkkı yakalayamadın — tıpkı tartışmada haklı çıkma şansın gibi 😜🍀" },
+        { metin: "Benim 🏃", geri: "" } // bu şık kaçar, tıklanamaz
+      ]
+    },
+    {
+      soru: "Hayati soru 🔋 Telefonun şarjı bitince ne yapılır?",
+      siklar: [
+        { metin: "Telefon şarja takılır 🔌", geri: "Doğru cevap! Ama eminim önce 10 dakika “şarj aletini nereye koydum” diye evi dağıtıyorsundur 😄" },
+        { metin: "Telefon şarja atılır 🤾‍♀️", geri: "Atınca doluyor mu sandın Yoncam?! 😂 Burası basketbol sahası değil, prize nazikçe takıyoruz!" },
+        { metin: "Telefon uzaya fırlatılır 🚀", geri: "NASA aradı, telefonunu geri istiyorlar 👽📞 Bu arada şarjı orada da bitmiş!" }
+      ]
+    },
+    {
+      soru: "Ömer'in ilk öğrendiği Kürtçe cümle nedir? 🗣️🍀",
+      siklar: [
+        { metin: "“Tu çawa yî, delalê min?” 🥰", geri: "Çoook romantik olurdu (“Nasılsın güzelim?” demek) ama Ömer bu kadar kibar başlamadı 😅" },
+        { metin: "“Kerê kurê kerî” 🫏", geri: "İŞTE DOĞRU CEVAP! 😂 Ömer'in hayattaki ilk Kürtçe cümlesi tabii ki buydu: “eşeğin oğlu eşek”! Ne zarif bir başlangıç 🏆🍀" },
+        { metin: "“Ez birçî me” 🍗", geri: "Yani “açım” demek — bu muhtemelen İKİNCİ cümlesiydi 😄 Ömer'i bilirsin, karnı hep ön planda!" }
+      ]
+    },
+    {
+      soru: "Yılbaşı gecesi saat 00:00'da ilk ne yaparız? 🎆",
+      siklar: [
+        { metin: "Sarılıp öpüşürüz 😚", geri: "Doğru! Ama sen “dur önce fotoğraf” diyeceksin, şimdiden biliyorum 📸😄" },
+        { metin: "Herkesi ararız 📞", geri: "O da olur ama 00:03'te… İlk üç dakika sadece ikimizin Yoncam 💑" },
+        { metin: "Tabağa bir dilim daha atarız 🍰", geri: "En dürüst cevap! Yılbaşı = sınırsız tatlı, kuralları biz koyduk 🤤🥳" }
+      ]
+    },
+    {
+      soru: "Ömer mutlu olunca kafasında ne çıkar? 🥰",
+      siklar: [
+        { metin: "Minik kalpli düşünce baloncukları 💭💕", geri: "Tatlıymış ama hayır! O baloncuklar çoktan patladı, yerlerine koca bir yonca tarlası geldi 😄🍀" },
+        { metin: "Kafasında dört yapraklı bir yonca çıkar 🍀", geri: "İŞTE DOĞRU CEVAP! Sen gülümseyince Ömer'in kafasında kocaman bir dört yapraklı yonca açar — çünkü bütün şansı, bütün mutluluğu sensin Yoncam 🍀🥹💚" },
+        { metin: "Zıplayan bir ampul 💡", geri: "Haha! O ampul sadece 'acaba akşam ne yesek' diye düşününce yanıyor 😂🍗 Mutlulukta devreye yonca giriyor!" }
+      ]
+    },
+    {
+      soru: "2027'de ikimizi bekleyen en büyük “tehlike” ne? ⚠️",
+      siklar: [
+        { metin: "Gezmekten iflas 🧳💸", geri: "Haha! Valizler çoktan hazır, banka hesabı şimdiden dua ediyor ✈️😂" },
+        { metin: "Yemekten kıpırdayamamak 🍝", geri: "En gerçekçi cevap bu! 2027 bizi mutlu mutlu yuvarlanırken bulacak 🤤🥟" },
+        { metin: "Fazla sevmekten şapşallaşmak 🥰", geri: "Çoktan şapşallaştık Yoncam, geri dönüşü yok 🤪💞 Garantili tescilli zıpırız!" }
+      ]
+    }
+  ],
+
+  final: {
+    baslik: "İyi ki Varsın Dört Yapraklı Yoncam, Mutlu Yıllar! 🍀🎆",
+    mektup:
+`Yoncam,
+
+İnsanlar dört yapraklı yonca bulmak için çimenleri karış karış ararmış.
+Ben hiç aramadım, sen bir gün karşıma çıkıverdin. 🍀 Meğer bütün şansım senmişsin.
+
+Bazen seni kızdırıyorum, bazen deli gibi güldürüyorum,
+ara sıra trip yapıyorsun ama o tripler bile tatlı geliyor artık 😄❤️
+
+2027'de de aynı heyecanla, aynı kahkahalarla ve bol bol "dört yapraklı" günlerle
+hep yanımda ol. Sen benim en güzel şansım, en sevdiğim tesadüfümsün.
+
+Seni çok seviyorum. Mutlu yıllar aşkım. 🥂✨
+
+Not: Bu oyunu bitirdiysen testi geçtin demektir, tebrikler 🎓
+Ödülün: ömür boyu beni çekmek zorunda olmak 😄 (iadesi yok, garanti kapsamında 🍀)`
+  },
+
+  kupon: {
+    baslik: "1 Adet “Her Dediğin Olacak” Günü 👑",
+    metin: "Bu altın bilet; bir gün boyunca film seçme hakkı sende, akşam yemeği benden, sınırsız sarılma ve her cümleye “haklısın aşkım” deme garantisiyle gelir. Trip yapma hakkı dahildir 😄 (iade edilmez — çünkü sen zaten her şeye değersin 🍀)"
+  }
+};
+
+/* ============================================================
+   ⚙️  UYGULAMA KODU (buradan sonrasını değiştirmene gerek yok)
+   ============================================================ */
+const $ = s => document.querySelector(s);
+const screens = { giris:$('#s-giris'), test:$('#s-test'), oyun:$('#s-oyun'), final:$('#s-final') };
+function goster(ad){
+  Object.values(screens).forEach(s=>s.classList.remove('active'));
+  screens[ad].classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ---- Giriş ekranı metinleri ---- */
+$('#g-baslik').textContent = `${CONFIG.adi} İçin 2027'ye Giriş Görevi`;
+$('#g-alt').textContent = CONFIG.giris.altBaslik;
+$('#btn-basla').addEventListener('click', ()=>{ Ses.unlock(); Ses.select(); soruGoster(0); goster('test'); });
+
+/* ============================================================
+   KAR YAĞIŞI ANİMASYONU
+   ============================================================ */
+(function(){
+  const c = $('#snow'), x = c.getContext('2d');
+  let w,h,flakes=[];
+  function boyut(){ w=c.width=innerWidth; h=c.height=innerHeight;
+    flakes = Array.from({length: Math.min(140, Math.floor(w/10))}, ()=>yeni()); }
+  function yeni(){ return { x:Math.random()*w, y:Math.random()*h, r:Math.random()*3+1,
+    d:Math.random()*1+.4, sw:Math.random()*Math.PI*2 }; }
+  function ciz(){
+    x.clearRect(0,0,w,h);
+    x.fillStyle='rgba(253,246,233,.85)';
+    x.beginPath();
+    for(const f of flakes){ x.moveTo(f.x,f.y); x.arc(f.x,f.y,f.r,0,Math.PI*2); }
+    x.fill();
+    hareket();
+    requestAnimationFrame(ciz);
+  }
+  function hareket(){
+    for(const f of flakes){
+      f.sw += 0.01;
+      f.y += f.d + f.r*0.3;
+      f.x += Math.sin(f.sw)*0.6;
+      if(f.y>h+5){ f.y=-5; f.x=Math.random()*w; }
+    }
+  }
+  addEventListener('resize', boyut);
+  boyut(); ciz();
+})();
+
+/* ============================================================
+   BÖLÜM 1 — TEST
+   ============================================================ */
+function soruGoster(i){
+  const q = CONFIG.sorular[i];
+  $('#t-ilerleme').textContent = `Soru ${i+1} / ${CONFIG.sorular.length}`;
+  $('#t-soru').textContent = q.soru;
+  const geri = $('#t-geri'); geri.className='geri'; geri.innerHTML='';
+  const kap = $('#t-secenekler'); kap.innerHTML='';
+
+  q.siklar.forEach((s, idx)=>{
+    const b = document.createElement('button');
+    b.className='secenek';
+    b.textContent = s.metin;
+
+    // Kaçan şık (Soru 2 - "Benim")
+    if(q.kacanIndex === idx){
+      b.classList.add('kacan');
+      const kac = ()=>{
+        // butonu kabının içinde rastgele bir noktaya kaydır
+        b.style.position='relative';
+        const kapGen = b.parentElement.clientWidth;
+        const bosX = Math.max(0, kapGen - b.offsetWidth);
+        const hedefX = Math.random()*bosX;              // 0 .. boş alan
+        const kaydir = hedefX - b.offsetLeft;            // mevcut konumdan fark
+        const ny = (Math.random()*140) - 55;            // yukarı-aşağı da zıplasın
+        b.style.left = kaydir + 'px';
+        b.style.top = ny + 'px';
+        b.textContent = kacanLaf();
+      };
+      b.addEventListener('mouseenter', kac);
+      b.addEventListener('click', (e)=>{ e.preventDefault(); kac(); });
+      b.addEventListener('touchstart', (e)=>{ e.preventDefault(); kac(); }, {passive:false});
+    } else {
+      b.addEventListener('click', ()=>sikSecildi(i, idx));
+    }
+    kap.appendChild(b);
+  });
+}
+
+const kacanLafListe = ["Benim 🏃", "Yakala bakalım 😜", "Kaçtım işte 💨", "Olmaz öyle 😏", "Pardon, nerdeydik? 🙈", "Bu şık arızalı 🛠️", "Dört yaprak da kaçar 🍀", "Pes et Yoncam 😆"];
+let kacanSay=0;
+function kacanLaf(){ kacanSay++; return kacanLafListe[kacanSay % kacanLafListe.length]; }
+
+function sikSecildi(soruIndex, sikIndex){
+  const q = CONFIG.sorular[soruIndex];
+  Ses.select();
+  const geri = $('#t-geri');
+  // seçilen butonu vurgula, diğerlerini pasifleştir
+  const butonlar = $('#t-secenekler').querySelectorAll('.secenek');
+  butonlar.forEach((btn,ix)=>{
+    btn.style.pointerEvents='none';
+    btn.style.opacity = (ix===sikIndex)?'1':'.45';
+    if(ix===sikIndex){ btn.style.borderColor='var(--altin)'; btn.style.background='linear-gradient(160deg,#7b1636,#5a1026)'; }
+  });
+
+  const sonMu = soruIndex === CONFIG.sorular.length-1;
+  geri.innerHTML = `<div>${q.siklar[sikIndex].geri}</div>`;
+  const btn = document.createElement('button');
+  btn.className='btn mini-btn';
+  btn.textContent = sonMu ? '🎮 Mini Oyuna Geç' : '➡️ Sonraki Soru';
+  btn.addEventListener('click', ()=>{
+    if(sonMu){ oyunBaslat(); goster('oyun'); }
+    else soruGoster(soruIndex+1);
+  });
+  geri.appendChild(btn);
+  requestAnimationFrame(()=>geri.classList.add('show'));
+}
+
+/* ============================================================
+   BÖLÜM 2 — MİNİ OYUN (Aşk & Yılbaşı Yakalayıcı)
+   ============================================================ */
+const cv = $('#gameCanvas'), cx = cv.getContext('2d');
+let oyunAktif=false, puan=0, kalanSure=15, objeler=[], sepetX=0, sepetGenislik=84;
+let sonSpawn=0, sonTik=0, sureTimer=null, animId=null;
+
+const TURLER = [
+  { emoji:'💖', puan:10, agirlik:5 },
+  { emoji:'🎁', puan:20, agirlik:3 },
+  { emoji:'😤', puan:-10, agirlik:3 } // trip/kıskançlık
+];
+
+function boyutlaOyun(){
+  const gen = Math.min(cv.parentElement.clientWidth, 520);
+  cv.width = gen;
+  cv.height = Math.round(gen * 0.82);
+  sepetX = cv.width/2;
+}
+
+function rastObje(){
+  const toplam = TURLER.reduce((a,t)=>a+t.agirlik,0);
+  let r = Math.random()*toplam;
+  let tur = TURLER[0];
+  for(const t of TURLER){ if(r < t.agirlik){ tur=t; break; } r-=t.agirlik; }
+  return { x: 24 + Math.random()*(cv.width-48), y:-30,
+    vy: 2.2 + Math.random()*2.0 + (15-kalanSure)*0.12,
+    emoji:tur.emoji, puan:tur.puan, boyut:34 };
+}
+
+function oyunBaslat(){
+  boyutlaOyun();
+  puan=0; kalanSure=15; objeler=[]; oyunAktif=true;
+  $('#o-puan').textContent='0'; $('#o-sure').textContent='15';
+  $('#o-bar').style.width='0%';
+  const geri=$('#o-geri'); geri.className='geri'; geri.innerHTML='';
+
+  clearInterval(sureTimer);
+  sureTimer = setInterval(()=>{
+    kalanSure--;
+    $('#o-sure').textContent = Math.max(0,kalanSure);
+    if(kalanSure<=0) oyunBitti(false);
+  },1000);
+
+  cancelAnimationFrame(animId);
+  sonSpawn=0; sonTik=performance.now();
+  dongu(sonTik);
+}
+
+function dongu(t){
+  if(!oyunAktif) return;
+  const dt = Math.min(40, t - sonTik); sonTik = t;
+
+  // spawn
+  if(t - sonSpawn > 430){ objeler.push(rastObje()); sonSpawn = t; }
+
+  cx.clearRect(0,0,cv.width,cv.height);
+
+  // zemin ışıltısı
+  const grad = cx.createLinearGradient(0,cv.height-70,0,cv.height);
+  grad.addColorStop(0,'rgba(232,200,122,0)');
+  grad.addColorStop(1,'rgba(232,200,122,.12)');
+  cx.fillStyle=grad; cx.fillRect(0,cv.height-70,cv.width,70);
+
+  // objeler
+  cx.font='30px serif'; cx.textAlign='center'; cx.textBaseline='middle';
+  const sepetY = cv.height - 34;
+  for(let i=objeler.length-1;i>=0;i--){
+    const o=objeler[i];
+    o.y += o.vy * (dt/16);
+    cx.fillText(o.emoji, o.x, o.y);
+
+    // yakalama kontrolü
+    if(o.y > sepetY-28 && o.y < sepetY+20 && Math.abs(o.x - sepetX) < sepetGenislik/2 + 14){
+      puanEkle(o.puan, o.x, o.y);
+      objeler.splice(i,1); continue;
+    }
+    if(o.y > cv.height+30) objeler.splice(i,1);
+  }
+
+  // sepet (🧺 + parıltı)
+  cx.font='46px serif';
+  cx.fillText('🧺', sepetX, sepetY);
+
+  animId = requestAnimationFrame(dongu);
+}
+
+let patlamalar=[];
+function puanEkle(p, x, y){
+  puan = Math.max(0, puan + p);
+  $('#o-puan').textContent = puan;
+  $('#o-bar').style.width = Math.min(100, puan) + '%';
+  if(p>0){ Ses.catchPos(); if(navigator.vibrate) navigator.vibrate(20); }
+  else if(p<0){ Ses.catchNeg(); }
+  if(puan>=100) oyunBitti(true);
+}
+
+function oyunBitti(basarili){
+  if(!oyunAktif) return;
+  oyunAktif=false;
+  clearInterval(sureTimer);
+  cancelAnimationFrame(animId);
+
+  const geri=$('#o-geri');
+  if(basarili || puan>=100){
+    geri.innerHTML = `<div>🎉 Harikasın! 100 puana ulaştın! Kalbimi de yakaladın zaten 💘</div>`;
+    const b=document.createElement('button'); b.className='btn mini-btn'; b.textContent='💝 Büyük Finale Geç';
+    b.addEventListener('click', ()=>{ finalGoster(); });
+    geri.appendChild(b);
+  } else {
+    geri.innerHTML = `<div>Süre doldu! ${puan} puan topladın. Ama sen zaten benim kalbimi çoktan kazandın 😄❤️</div>`;
+    const b1=document.createElement('button'); b1.className='btn mini-btn'; b1.textContent='🔁 Tekrar Dene';
+    b1.style.marginRight='8px';
+    b1.addEventListener('click', ()=>{ oyunBaslat(); });
+    const b2=document.createElement('button'); b2.className='btn ghost mini-btn'; b2.textContent='💝 Yine de Finale Geç';
+    b2.style.marginTop='10px';
+    b2.addEventListener('click', ()=>{ finalGoster(); });
+    geri.appendChild(b1); geri.appendChild(b2);
+  }
+  requestAnimationFrame(()=>geri.classList.add('show'));
+}
+
+/* sepet kontrolü: fare + dokunmatik */
+function sepetOynat(clientX){
+  const r = cv.getBoundingClientRect();
+  let x = (clientX - r.left) * (cv.width / r.width);
+  sepetX = Math.max(sepetGenislik/2, Math.min(cv.width - sepetGenislik/2, x));
+}
+cv.addEventListener('mousemove', e=>{ if(oyunAktif) sepetOynat(e.clientX); });
+cv.addEventListener('touchmove', e=>{ if(oyunAktif){ e.preventDefault(); sepetOynat(e.touches[0].clientX); } }, {passive:false});
+cv.addEventListener('touchstart', e=>{ if(oyunAktif){ e.preventDefault(); sepetOynat(e.touches[0].clientX); } }, {passive:false});
+addEventListener('resize', ()=>{ if(screens.oyun.classList.contains('active')) boyutlaOyun(); });
+
+/* ============================================================
+   BÖLÜM 3 — FİNAL + KONFETİ
+   ============================================================ */
+function finalGoster(){
+  $('#f-baslik').textContent = CONFIG.final.baslik;
+  $('#k-baslik').textContent = CONFIG.kupon.baslik;
+  $('#k-metin').textContent = CONFIG.kupon.metin;
+  goster('final');
+  konfetiBaslat();
+  Ses.win();
+  daktilo($('#f-mektup'), CONFIG.final.mektup);
+}
+function daktilo(el, metin){
+  el.textContent=''; el.classList.add('yaziyor');
+  let i=0;
+  (function yaz(){
+    if(i<=metin.length){ el.textContent=metin.slice(0,i); i++; setTimeout(yaz, 16); }
+    else el.classList.remove('yaziyor');
+  })();
+}
+
+$('#btn-tekrar').addEventListener('click', ()=>{
+  durdurKonfeti();
+  soruGoster(0);
+  goster('giris');
+});
+
+(function(){
+  window._konfeti = { c:$('#confetti'), x:null, p:[], calisiyor:false, raf:null };
+})();
+let kColors = ['#e8c87a','#f7e2a8','#ff5d7a','#ffd1dc','#fff','#c0392b','#ffb6c1'];
+function konfetiBaslat(){
+  const K=window._konfeti;
+  K.c.style.display='block';
+  K.x = K.c.getContext('2d');
+  K.c.width=innerWidth; K.c.height=innerHeight;
+  K.p=[];
+  for(let i=0;i<180;i++){
+    K.p.push({
+      x:Math.random()*K.c.width, y:Math.random()*-K.c.height,
+      r:Math.random()*7+4, c:kColors[(Math.random()*kColors.length)|0],
+      vy:Math.random()*3+2, vx:Math.random()*2-1,
+      sira:Math.random()*Math.PI*2, vr:(Math.random()*0.2-0.1),
+      sekil: Math.random()<0.4 ? 'kalp':'kare'
+    });
+  }
+  K.hw=[]; K.hwT=0;
+  K.calisiyor=true;
+  konfetiCiz();
+}
+function havaiFisekAt(K){
+  const cx=40+Math.random()*(K.c.width-80);
+  const cy=40+Math.random()*(K.c.height*0.5);
+  const renk=kColors[(Math.random()*kColors.length)|0];
+  const n=34+((Math.random()*20)|0);
+  for(let i=0;i<n;i++){
+    const ang=(Math.PI*2*i)/n + Math.random()*0.2;
+    const hiz=1.6+Math.random()*3.2;
+    K.hw.push({x:cx,y:cy,vx:Math.cos(ang)*hiz,vy:Math.sin(ang)*hiz,r:1.6+Math.random()*1.6,c:renk,yas:0,omur:45+((Math.random()*30)|0)});
+  }
+}
+function kalpCiz(x, px,py,s,renk){
+  x.fillStyle=renk; x.beginPath();
+  x.moveTo(px,py);
+  x.bezierCurveTo(px-s/2,py-s/2, px-s, py+s/3, px, py+s);
+  x.bezierCurveTo(px+s, py+s/3, px+s/2, py-s/2, px, py);
+  x.fill();
+}
+function konfetiCiz(){
+  const K=window._konfeti; if(!K.calisiyor) return;
+  const x=K.x;
+  x.clearRect(0,0,K.c.width,K.c.height);
+  for(const p of K.p){
+    p.y+=p.vy; p.x+=p.vx + Math.sin(p.sira)*0.6; p.sira+=p.vr;
+    if(p.y>K.c.height+20){ p.y=-20; p.x=Math.random()*K.c.width; }
+    if(p.sekil==='kalp'){ kalpCiz(x,p.x,p.y,p.r,p.c); }
+    else{
+      x.save(); x.translate(p.x,p.y); x.rotate(p.sira);
+      x.fillStyle=p.c; x.fillRect(-p.r/2,-p.r/2,p.r,p.r*1.4); x.restore();
+    }
+  }
+  // havai fişekler
+  if(K.hwT<=0){ havaiFisekAt(K); K.hwT = 26 + ((Math.random()*34)|0); }
+  K.hwT--;
+  for(let i=K.hw.length-1;i>=0;i--){
+    const q=K.hw[i];
+    q.x+=q.vx; q.y+=q.vy; q.vy+=0.045; q.vx*=0.99; q.yas++;
+    const a=Math.max(0, 1 - q.yas/q.omur);
+    x.globalAlpha=a; x.fillStyle=q.c;
+    x.beginPath(); x.arc(q.x,q.y,q.r,0,Math.PI*2); x.fill();
+    x.globalAlpha=1;
+    if(q.yas>=q.omur) K.hw.splice(i,1);
+  }
+  K.raf=requestAnimationFrame(konfetiCiz);
+}
+function durdurKonfeti(){
+  const K=window._konfeti; K.calisiyor=false;
+  cancelAnimationFrame(K.raf); K.c.style.display='none';
+}
+addEventListener('resize', ()=>{ const K=window._konfeti; if(K.calisiyor){ K.c.width=innerWidth; K.c.height=innerHeight; } });
+
+/* ============================================================
+   YILBAŞI SÜSLERİ — ışıklı çelenk + ansızın uçan Noel Baba/geyik
+   ============================================================ */
+(function(){
+  const g = document.getElementById('garland');
+  const renk = ['#ff4d5e','#f7e2a8','#4cd07a','#ff8aa3','#6ec6ff','#ffd56b'];
+  const adet = Math.max(10, Math.floor(innerWidth/34));
+  for(let i=0;i<adet;i++){
+    const b=document.createElement('i');
+    b.style.color = renk[i%renk.length];
+    b.style.background = 'currentColor';
+    b.style.animationDelay = (i*0.12)+'s';
+    g.appendChild(b);
+  }
+})();
+
+(function(){
+  const sureler = ['🎅','🦌','🛷','🎁','⛄','🍀','⭐','🔔'];
+  function ucur(){
+    const el=document.createElement('div'); el.className='flyby';
+    el.textContent = sureler[(Math.random()*sureler.length)|0];
+    const ust = 50 + Math.random()*(innerHeight*0.55);
+    const yon = Math.random()<0.5 ? 1 : -1;
+    const bas = yon>0 ? -80 : innerWidth+80;
+    const son = yon>0 ? innerWidth+80 : -80;
+    const ayna = yon>0 ? 1 : -1;
+    document.body.appendChild(el);
+    const a = el.animate([
+      { transform:`translate(${bas}px,${ust}px) scaleX(${ayna}) rotate(-8deg)` },
+      { transform:`translate(${(bas+son)/2}px,${ust-36}px) scaleX(${ayna}) rotate(8deg)`, offset:.5 },
+      { transform:`translate(${son}px,${ust}px) scaleX(${ayna}) rotate(-8deg)` }
+    ], { duration: 5200 + Math.random()*3600, easing:'ease-in-out' });
+    a.onfinish = ()=>el.remove();
+  }
+  setTimeout(ucur, 3500);               // ilk sürpriz
+  (function planla(){ setTimeout(()=>{ ucur(); planla(); }, 5000 + Math.random()*9000); })();
+})();
+
+/* ============================================================
+   2027 GERİ SAYIM SACACI (giriş ekranı)
+   ============================================================ */
+(function(){
+  const el=document.getElementById('geriSayim');
+  if(!el) return;
+  const hedef=new Date(2027,0,1,0,0,0).getTime();
+  const iki=n=>n<10?'0'+n:''+n;
+  const kutu=(v,e)=>'<div class="kutu"><div class="sayi">'+v+'</div><div class="etiket">'+e+'</div></div>';
+  let t;
+  function guncelle(){
+    const fark=hedef-Date.now();
+    if(fark<=0){ el.innerHTML='<div class="gs-mutlu">🎉 2027 geldi! Mutlu Yıllar Yoncam! 🍀</div>'; clearInterval(t); return; }
+    const g=Math.floor(fark/86400000);
+    const s=Math.floor(fark/3600000)%24;
+    const d=Math.floor(fark/60000)%60;
+    const sn=Math.floor(fark/1000)%60;
+    el.innerHTML='<div class="gs-baslik">2027\'ye kalan süre</div><div class="gs-kutular">'+
+      kutu(g,'Gün')+kutu(iki(s),'Saat')+kutu(iki(d),'Dakika')+kutu(iki(sn),'Saniye')+'</div>';
+  }
+  guncelle(); t=setInterval(guncelle,1000);
+})();
+
+/* ============================================================
+   ALTIN BOKEH IŞIKLARI
+   ============================================================ */
+(function(){
+  const b=document.getElementById('bokeh');
+  if(!b) return;
+  for(let i=0;i<9;i++){
+    const s=document.createElement('span');
+    const boyut=30+Math.random()*80;
+    s.style.width=boyut+'px'; s.style.height=boyut+'px';
+    s.style.left=Math.random()*100+'%';
+    s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=(Math.random()*8)+'s';
+    s.style.animationDuration=(11+Math.random()*8)+'s';
+    b.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   YILBAŞI SES EFEKTLERİ (WebAudio — harici dosya yok)
+   ============================================================ */
+const Ses = (function(){
+  let ctx=null, master=null, acik=true;
+  function init(){
+    if(ctx) return;
+    try{
+      ctx=new (window.AudioContext||window.webkitAudioContext)();
+      master=ctx.createGain(); master.gain.value=acik?0.18:0; master.connect(ctx.destination);
+    }catch(e){ ctx=null; }
+  }
+  function nota(freq,t0,dur,tip,vol){
+    if(!ctx||!master) return;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=tip||'sine'; o.frequency.value=freq;
+    const t=ctx.currentTime+t0;
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(vol||0.5,t+0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t+dur+0.03);
+  }
+  return {
+    unlock(){ init(); if(ctx&&ctx.state==='suspended') ctx.resume(); },
+    toggle(){ acik=!acik; if(master) master.gain.value=acik?0.18:0; return acik; },
+    select(){ init(); nota(880,0,0.16,'triangle',0.45); nota(1320,0.05,0.18,'sine',0.3); },
+    catchPos(){ init(); nota(1046,0,0.09,'triangle',0.35); },
+    catchNeg(){ init(); nota(150,0,0.16,'sawtooth',0.25); },
+    win(){
+      init();
+      const ezgi=[523,659,784,1046,784,1046,1319];
+      ezgi.forEach((f,i)=>nota(f,i*0.14,0.5,'triangle',0.5));
+      for(let i=0;i<7;i++) nota(1700+Math.random()*500, 1.05+i*0.08, 0.3,'sine',0.14); // çıngırak
+    }
+  };
+})();
+(function(){
+  const btn=document.getElementById('sesBtn');
+  if(!btn) return;
+  btn.addEventListener('click', function(){
+    Ses.unlock();
+    const acik=Ses.toggle();
+    this.textContent = acik ? '🔊' : '🔇';
+  });
+})();
+</script>
+</body>
+</html>
