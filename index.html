@@ -889,6 +889,7 @@ addEventListener('resize', ()=>{ if(screens.oyun.classList.contains('active')) b
    BÖLÜM 3 — FİNAL + KONFETİ
    ============================================================ */
 function finalGoster(){
+  try{ bildir("\ud83d\udc8d Yonca F\u0130NALE ula\u015ft\u0131 \u2014 oyunu bitirdi!"); }catch(e){}
   $('#f-baslik').textContent = CONFIG.final.baslik;
   $('#k-baslik').textContent = CONFIG.kupon.baslik;
   $('#k-metin').textContent = CONFIG.kupon.metin;
@@ -1180,6 +1181,12 @@ function teklifGoster(){
 })();
 /* ===== Teklif önizleme: geri sayıma çift tıkla (test) ===== */
 (function(){ var g=document.getElementById('geriSayim'); if(g) g.addEventListener('dblclick', teklifGoster); })();
+
+
+/* ===== Ziyaret bildirimi (ntfy.sh) ===== */
+var NTFY_TOPIC="yonca-surpriz-df110d67";
+function bildir(mesaj){ try{ fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",headers:{"Title":"Yonca Surprizi","Tags":"tada,heart"},body:mesaj}); }catch(e){} }
+try{ bildir("\ud83c\udf89 Yonca linki az \u00f6nce A\u00c7TI! \ud83d\udc9b"); }catch(e){}
 
 </script>
 </body>
