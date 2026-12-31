@@ -203,6 +203,21 @@ h2{
 .kose-sus.sol{left:12px;}
 .kose-sus.sag{right:12px;animation-delay:.6s;}
 @keyframes salla{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+/* --- Evlilik teklifi şakası (geri sayım sonu) --- */
+.teklif-bg{position:fixed;inset:0;z-index:55;background:radial-gradient(circle at 50% 38%, rgba(74,13,31,.92), rgba(16,4,8,.97));display:none;}
+.teklif-kutu{position:fixed;inset:0;z-index:65;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;pointer-events:none;}
+.teklif-kutu>*{pointer-events:auto;}
+.teklif-soru{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(1.8rem,8vw,3.4rem);color:#fff6df;text-shadow:0 0 30px rgba(247,226,168,.65);animation:teklifIn .8s both;line-height:1.1;}
+.teklif-punch{max-width:640px;margin-top:20px;font-size:clamp(1rem,3.6vw,1.18rem);line-height:1.65;color:#fdf6e9;background:rgba(0,0,0,.42);padding:20px 22px;border-radius:18px;border:1px solid rgba(232,200,122,.4);display:none;white-space:pre-line;}
+@keyframes teklifIn{0%{opacity:0;transform:scale(.6)}60%{transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}
+/* --- Hatıra baloncukları --- */
+.hatira{position:fixed;left:50%;bottom:16%;z-index:19;transform:translateX(-50%);background:rgba(74,13,31,.85);border:1px solid rgba(232,200,122,.5);color:#fdf6e9;padding:9px 16px;border-radius:999px;font-size:.92rem;font-weight:600;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none;max-width:86%;text-align:center;animation:hatiraUc 6s ease-in-out forwards;}
+@keyframes hatiraUc{0%{opacity:0;transform:translate(-50%,20px) scale(.9)}12%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+/* --- Üşüyen Yonca ısıtma --- */
+#isitBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;background:linear-gradient(165deg,rgba(74,13,31,.92),rgba(45,7,18,.96));color:var(--altin-parlak);border:1px solid rgba(232,200,122,.5);border-radius:999px;padding:8px 14px;font-size:.85rem;font-weight:700;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .15s;}
+#isitBtn:hover{transform:scale(1.06);}
+.isit-overlay{position:fixed;inset:0;z-index:48;pointer-events:none;display:none;background:radial-gradient(circle at 50% 72%, rgba(255,150,70,.4), rgba(255,90,60,.14) 45%, transparent 70%);}
+.isit-yazi{position:fixed;left:50%;top:40%;transform:translateX(-50%);z-index:49;color:#fff6df;font-family:'Playfair Display',serif;font-weight:700;font-size:1.4rem;text-align:center;text-shadow:0 0 18px rgba(255,160,90,.7);display:none;pointer-events:none;}
 
 /* ---- Efektler: bokeh, geri sayım, buton parıltısı, daktilo, ses ---- */
 .bokeh{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden;}
@@ -223,7 +238,7 @@ h2{
 .mektup.yaziyor::after{content:"";display:inline-block;width:2px;height:1.05em;background:var(--altin-parlak);margin-left:2px;vertical-align:-2px;animation:caret .7s steps(1) infinite;}
 @keyframes caret{50%{opacity:0}}
 
-#sesBtn{position:fixed;right:12px;bottom:12px;z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,200,122,.5);background:linear-gradient(165deg,rgba(74,13,31,.92),rgba(45,7,18,.96));color:var(--altin-parlak);font-size:1.2rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .15s;}
+#sesBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;width:44px;height:44px;border-radius:50%;border:1px solid rgba(232,200,122,.5);background:linear-gradient(165deg,rgba(74,13,31,.92),rgba(45,7,18,.96));color:var(--altin-parlak);font-size:1.2rem;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.4);transition:transform .15s;}
 #sesBtn:hover{transform:scale(1.12);}
 
 @media (max-width:420px){
@@ -242,6 +257,11 @@ h2{
 <div class="kose-sus sol" aria-hidden="true">🔔</div>
 <div class="kose-sus sag" aria-hidden="true">🎀</div>
 <div class="bokeh" id="bokeh" aria-hidden="true"></div>
+<div class="teklif-bg" id="teklifBg"></div>
+<div class="teklif-kutu" id="teklifKutu"><div class="teklif-soru" id="teklifSoru"></div><div class="teklif-punch" id="teklifPunch"></div></div>
+<div class="isit-overlay" id="isitOverlay"></div>
+<div class="isit-yazi" id="isitYazi"></div>
+<button id="isitBtn" title="Üşüyen Yoncamı ısıt">🧣 Isıt beni</button>
 <button id="sesBtn" title="Sesi aç/kapat" aria-label="Ses aç/kapat">🔊</button>
 
 <div class="wrap">
@@ -535,97 +555,84 @@ h2{
    Aşağıdaki metinleri kendine göre değiştir. Hepsi bu kadar!
    ============================================================ */
 const CONFIG = {
-  // Kız arkadaşının adı (başlıkta ve mektupta görünür)
   adi: "Yonca",
 
   giris: {
-    altBaslik: "Yeni yıla geçmeden önce bu romantik komedi testini geçmen gerekiyor Dört Yapraklı Yoncam. Hazır mısın? 😏🍀"
+    altBaslik: "2027'ye geçmeden önce bu minik romantik-komedi testini geçmen gerekiyor Dört Yapraklı Yoncam 😏🍀 Hazır mısın?"
   },
 
-  // Komik ilişki testi (istediğin kadar soru ekleyebilirsin)
   sorular: [
     {
-      soru: "İlk tanıştığımız gün aklımdan geçen ilk şey neydi? 🤔",
+      soru: "Bir gece ben telefonda masal anlatırken uyuyakaldım. Sen sonra arayınca ben ne yaptım? 😴",
       siklar: [
-        { metin: "“Ne tatlı kız” 🥰", geri: "Yakın ama tam değil! Aslında “eyvah, bu kıza fena âşık olacağım” diye panikledim 😅🍀" },
-        { metin: "“Of yine mi biri” 🙄", geri: "Yooo! Seni görünce beynim mavi ekran verdi, resmen donup kaldım 💙🖥️ Yeniden başlatmak gerekti!" },
-        { metin: "“Dört yapraklı yonca buldum” 🍀", geri: "İŞTE BU! Adın gibi şanslı günümdü, hayatın jackpot'u sensin 🎰💘" }
+        { metin: "Hemen açtın, çok romantiktin 🥰", geri: "Keşke öyle olsa! Gerçek bundan çok daha komik 😅" },
+        { metin: "Aramamı ALARM sanıp kapattın 😴", geri: "İŞTE EFSANE! 😂 Seni alarm sanıp kapattım — uykucu sevgilin iş başında. 2027'de de masalın yarısında uyurum, garanti veriyorum 🍀" },
+        { metin: "Masalın sonunu anlattın 📖", geri: "Yok canım, masalın sonu bende kaldı; sen çoktan mışıl mışıl uyuyordun 😴" }
       ]
     },
     {
-      // Bu soruda "Benim" şıkkı seçilemez: fare yaklaşınca kaçar 😅
-      soru: "İtiraf zamanı 📱 Tartışınca barışmak için ilk kim mesaj atar?",
-      kacanIndex: 1, // kaçacak şıkkın sırası (0'dan başlar)
+      soru: "Ömer'in sana taktığı EN özel lakap hangisi? 🍀",
       siklar: [
-        { metin: "Senin 👑", geri: "Doğru cevaaap! Zaten tek seçenek buydu 😇 Gördün mü, diğer şıkkı yakalayamadın — tıpkı tartışmada haklı çıkma şansın gibi 😜🍀" },
-        { metin: "Benim 🏃", geri: "" } // bu şık kaçar, tıklanamaz
+        { metin: "Prensesim 👑", geri: "O da senin ama en özeli değil 🥰" },
+        { metin: "10.000'de bir dört yapraklı yoncam 🍀", geri: "İŞTE BU! Milyonda bir demedim, hesabını bile yaptım: tam 10.000'de bir 🍀 Sen benim şansımsın Yoncam." },
+        { metin: "Akıllı bıdık 🤓", geri: "Haha o da senin ama kalbimdeki asıl unvan: dört yapraklı yoncam 🍀" }
       ]
     },
     {
-      soru: "Hayati soru 🔋 Telefonun şarjı bitince ne yapılır?",
+      soru: "İtiraf: Ben sana sarılınca kendimi tutabilir miyim? 😏",
+      kacanIndex: 1,
       siklar: [
-        { metin: "Telefon şarja takılır 🔌", geri: "Doğru cevap! Ama eminim önce 10 dakika “şarj aletini nereye koydum” diye evi dağıtıyorsundur 😄" },
-        { metin: "Telefon şarja atılır 🤾‍♀️", geri: "Atınca doluyor mu sandın Yoncam?! 😂 Burası basketbol sahası değil, prize nazikçe takıyoruz!" },
-        { metin: "Telefon uzaya fırlatılır 🚀", geri: "NASA aradı, telefonunu geri istiyorlar 👽📞 Bu arada şarjı orada da bitmiş!" }
+        { metin: "Tutamazsın, o minik parmakları ısırırsın 😋", geri: "Doğru cevap! O minik parmakları ısırmadan duramam 😄 'Sakin Ömer' şıkkını yakalayamadın, çünkü öyle biri yok 😏🍀" },
+        { metin: "Tutarsın, çok sakinsin 🏃", geri: "" }
       ]
     },
     {
-      soru: "Ömer'in ilk öğrendiği Kürtçe cümle nedir? 🗣️🍀",
+      soru: "Ağrı'da buluşunca birlikte hangi filmi izledik? 🎬",
       siklar: [
-        { metin: "“Tu çawa yî, delalê min?” 🥰", geri: "Çoook romantik olurdu (“Nasılsın güzelim?” demek) ama Ömer bu kadar kibar başlamadı 😅" },
-        { metin: "“Kerê kurê kerî” 🫏", geri: "İŞTE DOĞRU CEVAP! 😂 Ömer'in hayattaki ilk Kürtçe cümlesi tabii ki buydu: “eşeğin oğlu eşek”! Ne zarif bir başlangıç 🏆🍀" },
-        { metin: "“Ez birçî me” 🍗", geri: "Yani “açım” demek — bu muhtemelen İKİNCİ cümlesiydi 😄 Ömer'i bilirsin, karnı hep ön planda!" }
+        { metin: "Titanik 🚢", geri: "Yok, o kadar dramaya gerek yoktu; biz zaten başlı başına bir filmdik 😄" },
+        { metin: "Sadece Arkadaş (Just Friends) 🎬", geri: "Evet! 'Sadece Arkadaş' izledik ama arada kimse 'sadece arkadaş' değildi 😏❤️" },
+        { metin: "Film değil, puzzle yaptık 🧩", geri: "Onu da yaptık! Kenarlardan başlayan tek kişi sendin 😄 ama o akşam film de vardı 🎬" }
       ]
     },
     {
-      soru: "Yılbaşı gecesi saat 00:00'da ilk ne yaparız? 🎆",
+      soru: "Yonca masaya oturunca meyvelerin kaderi ne olur? 🍊",
       siklar: [
-        { metin: "Sarılıp öpüşürüz 😚", geri: "Doğru! Ama sen “dur önce fotoğraf” diyeceksin, şimdiden biliyorum 📸😄" },
-        { metin: "Herkesi ararız 📞", geri: "O da olur ama 00:03'te… İlk üç dakika sadece ikimizin Yoncam 💑" },
-        { metin: "Tabağa bir dilim daha atarız 🍰", geri: "En dürüst cevap! Yılbaşı = sınırsız tatlı, kuralları biz koyduk 🤤🥳" }
+        { metin: "Güzelce paylaşırız 🤝", geri: "Hahaha paylaşmak mı?! O meyveler sen daha oturmadan kayıplara karıştı 😄" },
+        { metin: "Hepsi benim! 🍊🍫", geri: "Cennet hurması, mandalina, kuru dut… hepsi senin 😄 'Demir eksikliği' bahane, sen tatlı bir meyve canavarısın 🍓" },
+        { metin: "Ömer'e bırakırım 🥺", geri: "Sen mi?! Tabağa göz koydum mu o 'onlar benim' bakışını yerim 😂" }
       ]
     },
     {
-      soru: "Ömer mutlu olunca kafasında ne çıkar? 🥰",
+      soru: "Sen 2027'ye girerken en çok ne istersin? 🎆",
       siklar: [
-        { metin: "Minik kalpli düşünce baloncukları 💭💕", geri: "Tatlıymış ama hayır! O baloncuklar çoktan patladı, yerlerine koca bir yonca tarlası geldi 😄🍀" },
-        { metin: "Kafasında dört yapraklı bir yonca çıkar 🍀", geri: "İŞTE DOĞRU CEVAP! Sen gülümseyince Ömer'in kafasında kocaman bir dört yapraklı yonca açar — çünkü bütün şansı, bütün mutluluğu sensin Yoncam 🍀🥹💚" },
-        { metin: "Zıplayan bir ampul 💡", geri: "Haha! O ampul sadece 'acaba akşam ne yesek' diye düşününce yanıyor 😂🍗 Mutlulukta devreye yonca giriyor!" }
-      ]
-    },
-    {
-      soru: "2027'de ikimizi bekleyen en büyük “tehlike” ne? ⚠️",
-      siklar: [
-        { metin: "Gezmekten iflas 🧳💸", geri: "Haha! Valizler çoktan hazır, banka hesabı şimdiden dua ediyor ✈️😂" },
-        { metin: "Yemekten kıpırdayamamak 🍝", geri: "En gerçekçi cevap bu! 2027 bizi mutlu mutlu yuvarlanırken bulacak 🤤🥟" },
-        { metin: "Fazla sevmekten şapşallaşmak 🥰", geri: "Çoktan şapşallaştık Yoncam, geri dönüşü yok 🤪💞 Garantili tescilli zıpırız!" }
+        { metin: "Deliksiz bir uyku 😴", geri: "Onu çok seversin ama bir şeyi daha çok seversin 😏" },
+        { metin: "Seninle yeni yıla girmek ♥️", geri: "Aynen öyle demiştin: 'Uyumayı severim ama seninle yeni yıla girmeyi daha çok' 🥹💛 İşte bu yüzden buradayız." },
+        { metin: "Sınırsız meyve 🍓", geri: "O da listende var ama kalbindeki ilk sıra belli 😊❤️" }
       ]
     }
   ],
 
   final: {
-    baslik: "İyi ki Varsın Dört Yapraklı Yoncam, Mutlu Yıllar! 🍀🎆",
+    baslik: "İyi ki Varsın 10.000'de Bir Dört Yapraklı Yoncam, Mutlu Yıllar! 🍀🎆",
     mektup:
 `Yoncam,
 
-İnsanlar dört yapraklı yonca bulmak için çimenleri karış karış ararmış.
-Ben hiç aramadım, sen bir gün karşıma çıkıverdin. 🍀 Meğer bütün şansım senmişsin.
+Seni bir ağaç ilacı bahanesiyle tanıdım, "bu kız benim kaderim" dedim — meğer haklıymışım. 🍀
 
-Bazen seni kızdırıyorum, bazen deli gibi güldürüyorum,
-ara sıra trip yapıyorsun ama o tripler bile tatlı geliyor artık 😄❤️
+2026'yı seninle tamamladık: üşümelerinle, uyuyakalmalarınla, "hepsi benim" diye bitirdiğin meyvelerle ve bir aramanı alarm sanıp kapatmalarımla 😄❤️
 
-2027'de de aynı heyecanla, aynı kahkahalarla ve bol bol "dört yapraklı" günlerle
-hep yanımda ol. Sen benim en güzel şansım, en sevdiğim tesadüfümsün.
+2027'de o yarım kalan masalı sana sonuna kadar anlatacağım — bu sefer ikimiz de uyuyakalmadan (ben söz vermiyorum ama 😅).
+İlk arabamızla el ele gezeceğiz ve seni yine fena ısıracağım 😏
 
+Sen benim en güzel tesadüfüm, canımın en derin izisin. İyi ki varsın.
 Seni çok seviyorum. Mutlu yıllar aşkım. 🥂✨
 
-Not: Bu oyunu bitirdiysen testi geçtin demektir, tebrikler 🎓
-Ödülün: ömür boyu beni çekmek zorunda olmak 😄 (iadesi yok, garanti kapsamında 🍀)`
+Not: Testi geçtin, tebrikler 🎓 Ödülün: 2027 boyunca tamamen benim olmak 🍀❤️`
   },
 
   kupon: {
-    baslik: "1 Adet “Her Dediğin Olacak” Günü 👑",
-    metin: "Bu altın bilet; bir gün boyunca film seçme hakkı sende, akşam yemeği benden, sınırsız sarılma ve her cümleye “haklısın aşkım” deme garantisiyle gelir. Trip yapma hakkı dahildir 😄 (iade edilmez — çünkü sen zaten her şeye değersin 🍀)"
+    baslik: "🎟️ 2027 Beraberlik Bileti",
+    metin: "El ele ilk araba gezimiz + sınırsız meyve ikramı 🍊 + masalın sonunu (bu sefer uyumadan) dinleme hakkı. Geçerlilik: sonsuza kadar 🍀 (devredilemez — çünkü sen sadece benimsin 😏)"
   }
 };
 
@@ -643,7 +650,7 @@ function goster(ad){
 /* ---- Giriş ekranı metinleri ---- */
 $('#g-baslik').textContent = `${CONFIG.adi} İçin 2027'ye Giriş Görevi`;
 $('#g-alt').textContent = CONFIG.giris.altBaslik;
-$('#btn-basla').addEventListener('click', ()=>{ Ses.unlock(); Ses.select(); soruGoster(0); goster('test'); });
+$('#btn-basla').addEventListener('click', ()=>{ Ses.unlock(); Ses.muzikBaslat(); Ses.select(); soruGoster(0); goster('test'); });
 
 /* ============================================================
    KAR YAĞIŞI ANİMASYONU
@@ -1029,7 +1036,7 @@ addEventListener('resize', ()=>{ const K=window._konfeti; if(K.calisiyor){ K.c.w
   let t;
   function guncelle(){
     const fark=hedef-Date.now();
-    if(fark<=0){ el.innerHTML='<div class="gs-mutlu">🎉 2027 geldi! Mutlu Yıllar Yoncam! 🍀</div>'; clearInterval(t); return; }
+    if(fark<=0){ el.innerHTML='<div class="gs-mutlu">🎉 2027 geldi! Mutlu Yıllar Yoncam! 🍀</div><button class="btn" id="evlilikBtn" style="margin-top:12px">💍 Yonca, sana bir şey soracağım… (dokun)</button>'; clearInterval(t); var eb=document.getElementById('evlilikBtn'); if(eb) eb.addEventListener('click', teklifGoster); return; }
     const g=Math.floor(fark/86400000);
     const s=Math.floor(fark/3600000)%24;
     const d=Math.floor(fark/60000)%60;
@@ -1081,9 +1088,39 @@ const Ses = (function(){
     o.connect(g); g.connect(master);
     o.start(t); o.stop(t+dur+0.03);
   }
+  /* --- ARKA PLAN MÜZİĞİ (romantik + neşeli, I–V–vi–IV) --- */
+  let muzikGain=null, muzikCalisyor=false, barTimer=null, nextBar=0, bar=0;
+  const BAR=2.0;
+  const AKOR=[
+    {bas:130.81, pad:[261.63,329.63,392.00], mel:[523.25,659.25,587.33,659.25]},
+    {bas:196.00, pad:[246.94,293.66,392.00], mel:[587.33,783.99,659.25,587.33]},
+    {bas:220.00, pad:[261.63,329.63,440.00], mel:[659.25,523.25,587.33,523.25]},
+    {bas:174.61, pad:[261.63,349.23,440.00], mel:[523.25,587.33,659.25,783.99]}
+  ];
+  function mnot(freq,t,dur,tip,vol){
+    if(!ctx||!muzikGain) return;
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.type=tip; o.frequency.value=freq;
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(vol,t+0.03); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g); g.connect(muzikGain); o.start(t); o.stop(t+dur+0.05);
+  }
+  function barCal(a,t){
+    const v=BAR/4;
+    mnot(a.bas,t,BAR*0.95,'sine',0.13); mnot(a.bas*2,t,BAR*0.9,'triangle',0.045);
+    a.pad.forEach(f=>mnot(f,t,BAR*0.9,'sine',0.045));
+    a.mel.forEach((f,i)=>{ if(f) mnot(f,t+i*v,v*0.9,'triangle',0.11); });
+    mnot(a.mel[0]*2,t+v*2,v*0.5,'sine',0.035);
+  }
+  function zamanla(){
+    if(!muzikCalisyor||!ctx) return;
+    while(nextBar < ctx.currentTime+0.4){ barCal(AKOR[bar%AKOR.length],nextBar); nextBar+=BAR; bar++; }
+    barTimer=setTimeout(zamanla,120);
+  }
   return {
     unlock(){ init(); if(ctx&&ctx.state==='suspended') ctx.resume(); },
     toggle(){ acik=!acik; if(master) master.gain.value=acik?0.18:0; return acik; },
+    muzikBaslat(){ init(); if(!ctx||muzikCalisyor) return; if(!muzikGain){ muzikGain=ctx.createGain(); muzikGain.gain.value=0.9; muzikGain.connect(master); } muzikCalisyor=true; bar=0; nextBar=ctx.currentTime+0.15; zamanla(); },
+    muzikDur(){ muzikCalisyor=false; if(barTimer) clearTimeout(barTimer); },
     select(){ init(); nota(880,0,0.16,'triangle',0.45); nota(1320,0.05,0.18,'sine',0.3); },
     catchPos(){ init(); nota(1046,0,0.09,'triangle',0.35); },
     catchNeg(){ init(); nota(150,0,0.16,'sawtooth',0.25); },
@@ -1104,6 +1141,46 @@ const Ses = (function(){
     this.textContent = acik ? '🔊' : '🔇';
   });
 })();
+
+/* ===== Evlilik teklifi şakası (geri sayım sonu) ===== */
+function teklifGoster(){
+  Ses.unlock(); if(Ses.muzikBaslat) Ses.muzikBaslat();
+  var bg=document.getElementById('teklifBg'),ku=document.getElementById('teklifKutu'),so=document.getElementById('teklifSoru'),pu=document.getElementById('teklifPunch');
+  if(!bg) return;
+  bg.style.display='block'; ku.style.display='flex'; pu.style.display='none';
+  so.textContent='💍 BENİMLE EVLENİR MİSİN?';
+  var K=window._konfeti; if(K){ K.c.style.zIndex=60; } konfetiBaslat(); Ses.win();
+  setTimeout(function(){
+    pu.style.display='block';
+    pu.innerHTML=`😄 <b>Şaka şaka aşkım!</b> Bu kadar basit olamaz 💍
+
+Öyle koca bir soruyu bir web sayfası soramaz ya! Onu sana; gözlerinin içine bakarak, ellerin elimdeyken (belki bir yüzükle 😏) kendim soracağım.
+
+Şimdilik bil ki: 2027'de de 10.000'de bir dört yapraklı yoncamsın 🍀❤️<br><br><button class="btn" id="yineEvet">Yine de şimdiden "evet" de 😏</button> <button class="btn ghost" id="teklifKapat" style="margin-left:8px">Kapat</button>`;
+    document.getElementById('yineEvet').addEventListener('click',function(){ Ses.win(); so.textContent='İşte benim kızım 😎💖'; });
+    document.getElementById('teklifKapat').addEventListener('click',function(){ bg.style.display='none'; ku.style.display='none'; durdurKonfeti(); });
+  },2600);
+}
+/* ===== Hatıra baloncukları (#3) ===== */
+(function(){
+  var sozler=["Varlığın bana nefes aldırıyor 🥹","Sen benim en güzel tesadüfümsün ❤️","10.000'de bir dört yapraklı yoncam 🍀","Üşüdüm, ısıt beni 🥶❤️","Hepsi benim 🍊😄","Seni özlemek de çok güzel 💛","Masalın sonunu yine kaçırdın 😴","El ele arabayla gezeceğiz 🚗💕"];
+  function goster(){ var b=document.createElement('div'); b.className='hatira'; b.textContent=sozler[Math.floor(Math.random()*sozler.length)]; document.body.appendChild(b); setTimeout(function(){b.remove();},6000); }
+  setTimeout(function tik(){ goster(); setTimeout(tik, 9000+Math.random()*7000); }, 6000);
+})();
+/* ===== Üşüyen Yonca ısıtma (#6) ===== */
+(function(){
+  var btn=document.getElementById('isitBtn'); if(!btn) return;
+  var ov=document.getElementById('isitOverlay'), yz=document.getElementById('isitYazi');
+  btn.addEventListener('click',function(){
+    Ses.unlock(); if(Ses.catchPos) Ses.catchPos();
+    ov.style.display='block'; yz.style.display='block'; yz.textContent='Isındın mı Yoncam? 🔥🥰';
+    for(var k=0;k<14;k++){ var hh=document.createElement('div'); hh.textContent=['❤️','🧡','🔥','💛'][k%4]; hh.style.cssText='position:fixed;z-index:49;bottom:-30px;left:'+(8+Math.random()*84)+'%;font-size:'+(18+Math.random()*16)+'px;pointer-events:none;transition:transform 2.8s ease-out,opacity 2.8s'; document.body.appendChild(hh); (function(el){ requestAnimationFrame(function(){ el.style.transform='translateY(-'+(window.innerHeight*0.85)+'px)'; el.style.opacity='0'; }); setTimeout(function(){el.remove();},2900); })(hh); }
+    setTimeout(function(){ ov.style.display='none'; yz.style.display='none'; },3000);
+  });
+})();
+/* ===== Teklif önizleme: geri sayıma çift tıkla (test) ===== */
+(function(){ var g=document.getElementById('geriSayim'); if(g) g.addEventListener('dblclick', teklifGoster); })();
+
 </script>
 </body>
 </html>
