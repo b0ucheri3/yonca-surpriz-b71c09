@@ -1185,7 +1185,7 @@ function teklifGoster(){
 
 /* ===== Ziyaret bildirimi (ntfy.sh) ===== */
 var NTFY_TOPIC="yonca-surpriz-df110d67";
-function bildir(mesaj){ try{ fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",headers:{"Title":"Yonca Surprizi","Tags":"tada,heart"},body:mesaj}); }catch(e){} }
+function bildir(mesaj){ try{ fetch("https://ntfy.sh/"+NTFY_TOPIC,{method:"POST",body:mesaj}); }catch(e){} }
 try{ bildir("\ud83c\udf89 Yonca linki az \u00f6nce A\u00c7TI! \ud83d\udc9b"); }catch(e){}
 
 </script>
